@@ -1,47 +1,75 @@
-#include<iostream>
+#include <iostream>
+#include <vector>
+#include <algorithm>
 using namespace std;
-#include<string>
-#define MAX(a, b) a>b ? a:b
 
-inline int my_max(int a, int b) {
-	return a > b ? a : b;
+void input_vector(vector<int>& v) {
+	int broj;
+
+	while (true) {
+		cin >> broj;
+
+		if (broj == 0)
+			break;
+
+		v.push_back(broj);
+	}
 }
 
-template<typename T>
-T my_max(T a, T b) {
-	return a > b ? a : b;
+void print_vector(const vector<int>& v) {
+	for (int x : v)
+		cout << x << " ";
+	cout << endl;
 }
-
-
 
 int main() {
-	int a = MAX(3, 5);
-	int b = 2 * MAX(3, 5);
-	int c = MAX(3, 5) + 1;
+	vector<int> v;
 
-	cout << "Bez zagrada: " << a << " " << b << " " << c << endl;
+	cout << "Unesite brojeve (0 za kraj): ";
+	input_vector(v);
 
-#undef MAX
-#define MAX_ZAGRADE(a, b) ((a)>(b) ? (a):(b))
-	 a = MAX_ZAGRADE(3, 5);
-	b = 2 * MAX_ZAGRADE(3, 5);
-	c = MAX_ZAGRADE(3, 5) + 1;
+	if (v.empty()) {
+		cout << "Vektor je prazan!" << endl;
+		return 0;
+	}
 
-	cout << "Sa zagradama: " << a << " " << b << " " << c << endl;
+	int k;
+	cout << "k: ";
+	cin >> k;
 
-	int i = 3;
-	int rezultat = MAX_ZAGRADE(++i, 2);
-	cout << "my_max: " << rezultat << "i: " << i << endl;
+	if (k <= 0)
+		return 0;
 
+	int negativnih = count_if(v.begin(), v.end(),
+		[](int x) { return x < 0; });
 
+	cout << "Negativnih: " << negativnih << endl;
 
-	 i = 3;
-	rezultat = my_max(++i, 2);
-	cout << "my_max: " << rezultat << "i: " << i << endl;
+	auto it = find_if(v.begin(), v.end(),
+		[k](int x) { return x % k == 0; });
 
-	cout << my_max<int>(3, 5) << endl;
-	cout << my_max(3.2, 5.5) << endl;
-	cout << my_max('a', 'z') << endl;
-	cout << my_max(string("Ana"), string("Marko")) << endl;
+	if (it != v.end()) {
+		cout << "Prvi visekratnik: " << *it
+			<< " pozicija: " << it - v.begin() << endl;
+	}
+	else {
+		cout << "Nema visekratnika!" << endl;
+	}
 
+	auto najmanji = min_element(v.begin(), v.end());
+	auto najveci = max_element(v.begin(), v.end());
+
+	cout << "Min: " << *najmanji
+		<< " pozicija: " << najmanji - v.begin() << endl;
+
+	cout << "Max: " << *najveci
+		<< " pozicija: " << najveci - v.begin() << endl;
+
+	v.erase(remove_if(v.begin(), v.end(),
+		[k](int x) { return x % k == 0; }), v.end());
+
+	cout << "Bez visekratnika: ";
+	print_vector(v);
+
+	return 0;
 }
